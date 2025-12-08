@@ -10,16 +10,17 @@ actions = ['left', 'right', 'up', 'down']
 R = [0, 0, -10, 0, 0, 100]
 
 class QLearningAgent():
-    def __init__(self, state_start, state_goal, world_grid, actions, R, discount_factor=0.9, lr=1.0, epsilon=0.1):
-        self.state_start = state_start
-        self.state_goal = state_goal
-        self.state = state_start
+    def __init__(self, world_grid, actions, R, discount_factor=0.9, lr=1.0, epsilon=0.1, state_start=None, state_goal=None):
+        self.state_start = self.state_random() if state_start is None else state_start
+        self.state_goal = self.state_random() if state_goal is None else state_goal
+        self.state = self.state_start
         self.world_grid = world_grid
         self.actions = actions
         self.discount_factor = discount_factor # Gamma
         self.lr = lr # Alpha
         self.epsilon = epsilon # Exploration rate
 
+        # Q and R matrices for Q-learning
         self.Q = np.zeros((len(world_grid[0]) + len(world_grid[1]), len(actions)))
         self.R = R
 
@@ -50,7 +51,7 @@ class QLearningAgent():
     def train_agent(self, n_episodes, max_steps):
         for episode in range(n_episodes):
             # Reset agent
-            self.set_state(self.state_start)
+            self.set_state(self.state_random())
             step = 0
 
             # Learn until agent is in goal-state or max_steps exceeded
@@ -126,7 +127,10 @@ class QLearningAgent():
     def set_state(self, state):
         self.state = state
 
-# Start = 1, Goal = 6
-agent = QLearningAgent(1, 6, world_grid, actions, R)
+    def state_random(self):
+        return np.random.randint(1, 6)
+
+# Goal = 6
+agent = QLearningAgent(world_grid, actions, R, state_goal=6)
 agent.train_agent(10000, 500)
 agent.print_policy()
